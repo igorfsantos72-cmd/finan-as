@@ -350,8 +350,7 @@ header{
 
     <div class="section-divider"></div>
     
-    <div class="chips-label" style="margin-bottom:.5rem">Por fatura (respeita o corte de cada banco)</div>
-    <div class="invoice-chips" id="chips-fatura"></div>
+    
     
     <div class="finfo" id="finfo" style="display:none"></div>
     
@@ -479,12 +478,8 @@ function getFiltered(){
   
   return entries.filter(e=>{
     if(!e) return false;
-    if(activeInvoice){
-      if(!isEntryInInvoice(e, activeInvoice.year, activeInvoice.month)) return false;
-    } else {
-      if(from && e.date < from) return false;
-      if(to && e.date > to) return false;
-    }
+    if(from && e.date < from) return false;
+    if(to && e.date > to) return false;
     if(activePerson && e.person !== activePerson) return false;
     if(search && !(e.name||'').toLowerCase().includes(search)) return false;
     return true;
@@ -604,6 +599,6 @@ function render(){const a=getFiltered(),sum=x=>x.reduce((t,e)=>t+(Number(e.amoun
 firebase.initializeApp(financeConfig);const auth=firebase.auth(),db=firebase.database();let grant=null,q=null,epoch=0,version=0;const msg=t=>el('status').textContent=t;
 function clear(){version++;if(q)q.off();q=null;entries=[];activePerson='';el('panel').hidden=true;el('history').replaceChildren();el('donut-wrap').replaceChildren();el('bank-bars').replaceChildren();el('finfo').textContent='';el('person').textContent='';}
 el('form').onsubmit=async e=>{e.preventDefault();try{await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);await auth.signInWithEmailAndPassword(e.target.elements[0].value,e.target.elements[1].value);e.target.elements[1].value='';}catch{e.target.querySelector('[role=status]').textContent='Não foi possível entrar. Confira suas credenciais.';}};
-el('logout').onclick=()=>auth.signOut();buildInvoiceChips();
+el('logout').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{const n=++epoch;clear();if(grant)grant.off();grant=null;el('login').hidden=!!u;if(!u)return;const expected=new URLSearchParams(location.search).get('u');if(expected&&expected!==u.uid){msg('Esta conta não corresponde ao convite.');auth.signOut();return;}grant=db.ref('shares/'+u.uid);grant.on('value',snap=>{if(n!==epoch)return;clear();const v=version,p=snap.val()?.person;if(!Object.prototype.hasOwnProperty.call(PC,p)){msg('Acesso não autorizado ou revogado.');el('login').hidden=false;return;}activePerson=p;el('person').textContent=p+' · Somente consulta';q=db.ref('compras').orderByChild('person').equalTo(p);q.on('value',snap=>{if(n!==epoch||v!==version)return;entries=[];snap.forEach(c=>{const e=c.val();if(e&&e.person===p&&typeof e.date==='string')entries.push(e);});render();el('panel').hidden=false;msg('');},()=>{if(n===epoch&&v===version){clear();msg('Acesso indisponível.');}});},()=>{clear();msg('Acesso indisponível.');});});
 </script></body></html>
