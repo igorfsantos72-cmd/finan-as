@@ -1806,7 +1806,7 @@ document.body.append(gate);
 const gateForm=gate.querySelector('form');
 gateForm.onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(gateForm.elements[0].value,gateForm.elements[1].value);gateForm.elements[1].value='';}catch{gate.querySelector('p').textContent='Não foi possível entrar.';}};
 let adminStarted=false;
-auth.onAuthStateChanged(async u=>{if(!u){if(adminStarted)location.reload();return;}try{const a=await db.ref('admins/'+u.uid).once('value');if(a.val()!==true){await auth.signOut();gate.querySelector('p').textContent='Acesso administrativo não autorizado.';return;}if(adminStarted)return;adminStarted=true;gate.remove();const controls=document.createElement('section');controls.style.cssText='padding:12px;display:flex;gap:8px;flex-wrap:wrap';const share=document.createElement('button');share.textContent='Compartilhar gastos';share.onclick=manageShare;const exit=document.createElement('button');exit.textContent='Sair';exit.onclick=()=>auth.signOut();controls.append(share,exit);document.body.prepend(controls);startAdmin();}catch{gate.querySelector('p').textContent='Não foi possível verificar o acesso.';}});
+auth.onAuthStateChanged(async u=>{if(!u){if(adminStarted)location.reload();return;}try{if(u.uid!=="n9fA6eLj4jcYIgXbFCZD7ghJrby1"){await auth.signOut();gate.querySelector('p').textContent='Acesso administrativo não autorizado.';return;}if(adminStarted)return;adminStarted=true;gate.remove();const controls=document.createElement('section');controls.style.cssText='padding:12px;display:flex;gap:8px;flex-wrap:wrap';const share=document.createElement('button');share.textContent='Compartilhar gastos';share.onclick=manageShare;const exit=document.createElement('button');exit.textContent='Sair';exit.onclick=()=>auth.signOut();controls.append(share,exit);document.body.prepend(controls);startAdmin();}catch{gate.querySelector('p').textContent='Não foi possível verificar o acesso.';}});
 async function manageShare(){const uid=prompt('UID da conta do convidado (Firebase Authentication):');if(!uid||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))return;const p=prompt('Categoria exata: '+Object.keys(PC).join(', ')+'\nDigite REVOGAR para remover o acesso.');if(!p)return;try{const g=db.ref('shares/'+uid);if(p==='REVOGAR'){await g.remove();alert('Acesso revogado.');return;}if(!Object.prototype.hasOwnProperty.call(PC,p)){alert('Categoria inválida.');return;}await g.set({person:p});const link=new URL('compartilhar.html',location.href);link.searchParams.set('u',uid);prompt('Copie o link e envie ao convidado:',link.href);}catch{alert('Não foi possível atualizar o acesso.');}}
 function startAdmin(){
 // =============== CARREGAMENTO INICIAL DO FIREBASE ===============
@@ -1829,7 +1829,7 @@ buildInvoiceChips();
 // =============== METAS DE GASTOS ===============
 let metas = {};
 const refMetas = db.ref('compras/CONFIG_METAS');
-auth.onAuthStateChanged(async u=>{if(!u)return;try{if((await db.ref('admins/'+u.uid).once('value')).val()!==true)return;refMetas.off();refMetas.on('value', snap => {
+auth.onAuthStateChanged(async u=>{if(!u)return;try{if(u.uid!=="n9fA6eLj4jcYIgXbFCZD7ghJrby1")return;refMetas.off();refMetas.on('value', snap => {
   metas = snap.val() || {};
   try{renderMetas();}catch(e){}
 });}catch{}});
