@@ -14,6 +14,8 @@
 <!-- Scripts do Firebase e PDF carregados de forma segura -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="firebase-share-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -654,8 +656,8 @@ header{
 
 <script>
 // =============== INIT FIREBASE ===============
-const firebaseConfig={databaseURL:"https://financas-casal-494ee-default-rtdb.firebaseio.com"};
-firebase.initializeApp(firebaseConfig);
+if(!window.financeConfig || financeConfig.apiKey==='PREENCHER_API_KEY'){document.body.textContent='Configuração segura pendente. Consulte COMPARTILHAMENTO.md.';throw new Error('Configuração pendente');}
+firebase.initializeApp(financeConfig);
 const db=firebase.database();
 const ref=db.ref('compras');
 
@@ -1796,6 +1798,17 @@ document.addEventListener('touchend', (e) => {
   swipeItem = null;
 });
 
+// =============== ACESSO ADMINISTRATIVO ===============
+const auth=firebase.auth();
+const gate=document.createElement('div');gate.style.cssText='position:fixed;inset:0;background:#fff;color:#172033;z-index:2147483647;display:grid;place-items:center;padding:20px';
+gate.innerHTML='<form style="display:grid;gap:12px;max-width:340px;width:100%"><h2>Acesso administrativo</h2><input type="email" placeholder="E-mail" autocomplete="username" required><input type="password" placeholder="Senha" autocomplete="current-password" required><button type="submit">Entrar</button><p role="status"></p></form>';
+document.body.append(gate);
+const gateForm=gate.querySelector('form');
+gateForm.onsubmit=async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(gateForm.elements[0].value,gateForm.elements[1].value);gateForm.elements[1].value='';}catch{gate.querySelector('p').textContent='Não foi possível entrar.';}};
+let adminStarted=false;
+auth.onAuthStateChanged(async u=>{if(!u){if(adminStarted)location.reload();return;}try{if(u.uid!=="n9fA6eLj4jcYIgXbFCZD7ghJrby1"){await auth.signOut();gate.querySelector('p').textContent='Acesso administrativo não autorizado.';return;}if(adminStarted)return;adminStarted=true;gate.remove();const controls=document.createElement('section');controls.style.cssText='padding:12px;display:flex;gap:8px;flex-wrap:wrap';const share=document.createElement('button');share.textContent='Compartilhar gastos';share.onclick=manageShare;const exit=document.createElement('button');exit.textContent='Sair';exit.onclick=()=>auth.signOut();controls.append(share,exit);document.body.prepend(controls);startAdmin();}catch{gate.querySelector('p').textContent='Não foi possível verificar o acesso.';}});
+async function manageShare(){const uid=prompt('UID da conta do convidado (Firebase Authentication):');if(!uid||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))return;const p=prompt('Categoria exata: '+Object.keys(PC).join(', ')+'\nDigite REVOGAR para remover o acesso.');if(!p)return;try{const g=db.ref('shares/'+uid);if(p==='REVOGAR'){await g.remove();alert('Acesso revogado.');return;}if(!Object.prototype.hasOwnProperty.call(PC,p)){alert('Categoria inválida.');return;}await g.set({person:p});const link=new URL('compartilhar.html',location.href);link.searchParams.set('u',uid);prompt('Copie o link e envie ao convidado:',link.href);}catch{alert('Não foi possível atualizar o acesso.');}}
+function startAdmin(){
 // =============== CARREGAMENTO INICIAL DO FIREBASE ===============
 ref.on('value', snap => {
   entries = [];
@@ -1811,14 +1824,15 @@ ref.on('value', snap => {
 
 document.getElementById('inp-date').value = toLocalISO();
 buildInvoiceChips();
+}
 
 // =============== METAS DE GASTOS ===============
 let metas = {};
 const refMetas = db.ref('compras/CONFIG_METAS');
-refMetas.on('value', snap => {
+auth.onAuthStateChanged(async u=>{if(!u)return;try{if(u.uid!=="n9fA6eLj4jcYIgXbFCZD7ghJrby1")return;refMetas.off();refMetas.on('value', snap => {
   metas = snap.val() || {};
   try{renderMetas();}catch(e){}
-});
+});}catch{}});
 
 function showMetaAlert(person, cat, limit, spent, amount, yearMonth) {
    const [yr, mo] = (yearMonth || '').split('-');

@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "shares": {
+      ".read": "auth != null && auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1'",
+      ".write": "auth != null && auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['person']) && newData.child('person').isString()"
+      }
+    },
+    "compras": {
+      ".indexOn": [
+        "person"
+      ],
+      ".read": "auth != null && (auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1' || (root.child('shares').child(auth.uid).child('person').isString() && query.orderByChild === 'person' && query.equalTo === root.child('shares').child(auth.uid).child('person').val()))",
+      ".write": "auth != null && auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1'"
+    },
+    "capital": {
+      ".read": "auth != null && auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1'",
+      ".write": "auth != null && auth.uid === 'n9fA6eLj4jcYIgXbFCZD7ghJrby1'"
+    }
+  }
+}
