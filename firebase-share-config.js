@@ -1,0 +1,1 @@
+window.financeConfig={apiKey:"PREENCHER_API_KEY",authDomain:"financas-casal-494ee.firebaseapp.com",databaseURL:"https://financas-casal-494ee-default-rtdb.firebaseio.com",projectId:"financas-casal-494ee"};
