@@ -1,0 +1,8 @@
+# Ativação segura (não publicar antes de concluir)
+1. Faça backup dos dados e das regras atuais do Realtime Database. Verifique se há outros clientes ou integrações que dependem das regras atuais.
+2. No Firebase Console do projeto financas-casal-494ee, registre/consulte o app Web e preencha a configuração pública em firebase-share-config.js. Ative Authentication > Email/senha. Não coloque senhas ou chaves privadas no GitHub.
+3. Crie as contas dos administradores e dos convidados no Firebase Authentication. No banco, via console, crie admins/<UID_ADMIN> = true para cada administrador autorizado.
+4. Publique database.rules.json no Realtime Database após revisar e testar no emulador. Não mantenha regras permissivas nos ancestrais. A página administrativa desta branch exige login.
+5. No painel administrativo, vincule o UID de cada convidado à categoria exata e copie o link. O convidado entra com e-mail e senha definidos no Firebase Authentication. Envie senha separadamente. Revogue excluindo o vínculo. Não compartilhe a conta de administrador.
+6. Teste com duas contas de convidados: leitura apenas da categoria atribuída, tentativa de consulta de outra categoria, leitura integral e escrita negadas, revogação, login administrativo e lançamentos. Só então publique a branch.
+A consulta usa o campo person e os ciclos de fechamento existentes. A senha é gerenciada pelo Firebase; não há senha no link. Não foi possível testar contra o banco real ou publicar regras pelo conector GitHub.
