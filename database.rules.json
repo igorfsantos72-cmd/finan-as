@@ -23,6 +23,10 @@
       ],
       ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('shares').child(auth.uid).child('person').isString() && query.orderByChild === 'person' && query.equalTo === root.child('shares').child(auth.uid).child('person').val()))",
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "capital": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
     }
   }
 }
